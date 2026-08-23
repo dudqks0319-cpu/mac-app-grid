@@ -25,6 +25,9 @@ jobs:
       - name: Swift tests
         run: swift test
 
+      - name: Release provenance tests
+        run: bash Tests/Packaging/release_provenance_tests.sh
+
       - name: Xcode build
         run: xcodebuild -scheme MacAppGrid -destination 'platform=macOS' build
 
@@ -66,6 +69,8 @@ jobs:
 
       - name: Package unsigned DMG
         if: env.IS_TAG_RELEASE != 'true' || env.HAS_SIGNING_SECRETS != 'true'
+        env:
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
         run: ./script/release_build.sh
 
       - name: Package signed and notarized DMG
@@ -75,6 +80,7 @@ jobs:
           NOTARYTOOL_PROFILE: macappgrid-notary
           VERSION: ${{ github.ref_name }}
           REQUIRE_SIGNED_RELEASE: "1"
+          EXPECTED_SOURCE_SHA: ${{ github.sha }}
         run: ./script/release_build.sh
 
       - name: Write release notes
@@ -95,7 +101,7 @@ jobs:
             echo
             echo "## Assets"
             echo
-            for artifact in release/*.dmg release/*.sha256; do
+            for artifact in release/*.dmg release/*.sha256 release/*.receipt.plist; do
               echo "- $(basename "$artifact")"
             done
             echo
@@ -109,12 +115,13 @@ jobs:
           path: |
             release/*.dmg
             release/*.sha256
+            release/*.receipt.plist
 
       - name: Create GitHub Release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" release/*.dmg release/*.sha256 \
+          gh release create "$GITHUB_REF_NAME" release/*.dmg release/*.sha256 release/*.receipt.plist \
             --notes-file release/release-notes.md \
             --title "MacAppGrid $GITHUB_REF_NAME"

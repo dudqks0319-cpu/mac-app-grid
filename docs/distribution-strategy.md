@@ -72,4 +72,4 @@ A public beta release should pass:
 - `spctl --assess --type execute --verbose release/MacAppGrid.app`
 - `spctl --assess --type open --context context:primary-signature --verbose release/MacAppGrid-<version>.dmg`
 - `xcrun stapler validate release/MacAppGrid-<version>.dmg`
-- `shasum -a 256 -c release/MacAppGrid-<version>.dmg.sha256`
+- `(cd release && shasum -a 256 -c MacAppGrid-<version>.dmg.sha256)`

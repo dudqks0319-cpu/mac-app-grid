@@ -17,6 +17,7 @@
 - More robust overlay dismissal for Escape, spread gestures, and stale window state.
 - Compact recent/frequent app strips.
 - Release packaging now creates SHA256 checksums and enforces signing credentials for tag releases.
+- Release packaging now embeds exact-source provenance and emits a detached digest receipt with fail-closed dirty, stale-SHA, version, and artifact mismatch checks.
 
 ### Known Limits
 

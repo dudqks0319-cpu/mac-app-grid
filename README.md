@@ -56,8 +56,30 @@ Default run:
 The release script builds a Release app bundle and creates a DMG under `release/`.
 Signing and notarization run only when the required local Apple credentials are configured. The script always writes a SHA256 checksum next to the DMG.
 
+Packaging is fail-closed for invalid versions, a stale `EXPECTED_SOURCE_SHA`, or source-relevant working-tree changes. `.omx/**`, `release-ledger.yaml`, and `RELEASE_STATUS.md` are the only evidence-only exclusions; they are not build inputs. The app contains `Contents/Resources/BuildProvenance.plist`, while the final DMG digest is stored in a detached `*.receipt.plist` beside the DMG to avoid a self-referential checksum.
+
 ```bash
 ./script/release_build.sh
+```
+
+To preserve existing local artifacts during verification, use an existing task-specific parent under `/tmp`:
+
+```bash
+mkdir -p /tmp/macappgrid-package-check
+OUTPUT_DIR=/tmp/macappgrid-package-check/artifacts \
+EXPECTED_SOURCE_SHA="$(git rev-parse HEAD)" \
+VERSION="0.1.0-beta.1" \
+./script/release_build.sh
+```
+
+The source tree must be product-clean; there is no dirty-tree bypass flag. Verify the generated receipt again with:
+
+```bash
+./script/verify_release_provenance.sh \
+  /tmp/macappgrid-package-check/artifacts/MacAppGrid.app \
+  /tmp/macappgrid-package-check/artifacts/MacAppGrid-0.1.0-beta.1.dmg \
+  /tmp/macappgrid-package-check/artifacts/MacAppGrid-0.1.0-beta.1.dmg.sha256 \
+  /tmp/macappgrid-package-check/artifacts/MacAppGrid-0.1.0-beta.1.receipt.plist
 ```
 
 Optional signed/notarized build:
@@ -86,7 +108,7 @@ codesign --verify --deep --strict --verbose=2 release/MacAppGrid.app
 spctl --assess --type execute --verbose release/MacAppGrid.app
 spctl --assess --type open --context context:primary-signature --verbose release/MacAppGrid-0.1.0-beta.1.dmg
 xcrun stapler validate release/MacAppGrid-0.1.0-beta.1.dmg
-shasum -a 256 -c release/MacAppGrid-0.1.0-beta.1.dmg.sha256
+(cd release && shasum -a 256 -c MacAppGrid-0.1.0-beta.1.dmg.sha256)
 ```
 
 Runtime data is stored here:

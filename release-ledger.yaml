@@ -1,0 +1,122 @@
+project:
+  name: MacAppGrid
+  repository: /Users/jyb-m3max/Desktop/codex/_분류정리_2026-07-28/02_불필요_GitHub백업됨/01_원격에서복원가능/LaunchPadReborn
+  public_identity: MacAppGrid
+
+candidate:
+  phase: local_provenance_p0_resolved_public_no_go
+  version: 0.1.0-beta.1
+  build_number: "1"
+  git_sha: 632620198093e695adfd68f34f00254aa1a60919
+  branch: main
+  source_state: baseline_sha_plus_uncommitted_product_and_evidence_changes
+  architecture: arm64
+  minimum_macos: "14.0"
+
+local_checks:
+  environment: macOS 26.2, Xcode 26.6, Apple Swift 6.3.3, arm64
+  source_export: /tmp/macappgrid-gate.tKyve1/source
+  source_tar_sha256: 154b9d8ea354f4f143d86997a93ccd73f4c648f594bafea25b9302e84d08b84f
+  swift_build: pass
+  swift_tests: pass_12_of_12
+  swift_release_build: pass
+  xcode_build: hold_reproducible_build_service_probe_hang
+  unsigned_package: pass_local_integrity_only
+  fresh_dmg_sha256: 59c02cfd1a4b25a3b1bbb63e624bc5c6d490fec4e30ef7ea37af898778497e89
+  fresh_app_binary_sha256: d5192870aa149015469d9f20be99120e58e413c3b737737ce094a9ec6ca101d5
+  checksum: pass
+  hdiutil_verify: pass
+  plist_lint: pass
+  strict_codesign: expected_fail_unsigned_resources_not_sealed
+  gatekeeper: not_pass_unsigned_not_notarized
+  strict_missing_credentials: pass_fail_closed
+  existing_artifact_preserved: pass_hashes_unchanged
+  provenance_focused_tests: pass_invalid_version_stale_sha_dirty_and_all_digest_mismatches
+  provenance_primary_dirty_gate: pass_fail_closed
+  provenance_validation_snapshot_sha: 3b1b25e658d9b077e89dd5bed56a840795caed30
+  provenance_validation_snapshot_scope: temporary_local_only_not_public_candidate
+  provenance_output: /tmp/macappgrid-deep-pass.6OhdPk/artifacts-final
+  provenance_manifest_embedded_in_app_and_dmg: pass
+  provenance_detached_verifier: pass
+  provenance_build_timestamp_utc: "2026-08-11T07:56:45Z"
+  provenance_dmg_sha256: d957f7e601e316805154e3b293e1b25a352921ec3b904dbd0747300c27437bb1
+  provenance_binary_sha256: d559b52e8d61388abd67e37b1b1f61b3ce4db6f9e838f216947328733d596087
+  provenance_info_plist_sha256: 317563a606b3bcc3a179c96ee8cc21058cabb430b3310f107a3a688fc6596d6d
+  provenance_manifest_sha256: d5c7a9875b60eaf11afd7259e2ab5ffcd5b7c184f3aae1e750ed5ae2d085867e
+  provenance_receipt_sha256: 7396ef97edf5441cfab3b11f0c956b4299c2f87a68b23f059fbbe8a7da0092e7
+
+runtime_checks:
+  macos_26_2_interactive: not_run
+  macos_14: not_run
+  macos_15: not_run
+  keyboard_only: hold_no_fresh_manual_evidence
+  voiceover: hold_no_fresh_manual_evidence
+  focus_return: hold_no_fresh_manual_evidence
+  real_hardware_gestures: not_run
+
+external_checks:
+  developer_id_signing: blocked_external_not_authorized
+  notarization: blocked_external_not_authorized
+  stapling: blocked_external_not_authorized
+  clean_mac_gatekeeper: not_run
+  github_release: not_run
+  app_store: not_run
+  staging_provider_device_testflight_production: not_applicable_not_inferred
+
+security:
+  secrets: bounded_local_scan_pass_no_common_literal_found
+  authn_authz: not_applicable_local_no_account_service
+  input_validation: local_pass_version_sha_dirty_policy_output_scope_and_artifact_digests
+  dependencies: pass_no_external_swiftpm_dependencies_or_lockfile
+  privacy: local_candidate_no_network_api_or_telemetry_found
+  abuse_cost: not_applicable_no_metered_or_remote_service
+  negative_paths: pass_corrupt_json_hotkey_missing_signing_invalid_version_stale_sha_dirty_and_digest_mismatches
+  receipt_authenticity: local_integrity_only_requires_trusted_signed_distribution_channel
+  ci_supply_chain: hold_review_existing_job_write_scope_and_action_tag_pins_before_public_release
+
+blockers:
+  - id: public_license
+    severity: P0
+    status: open
+    owner: product_legal
+    due_gate: before_public_artifact
+  - id: app_icon_assets
+    severity: P0
+    status: open
+    owner: design_product
+    due_gate: before_public_artifact
+  - id: exact_sha_manifest
+    severity: P0
+    status: resolved
+    owner: full_stack_dev
+    due_gate: rerun_from_future_clean_candidate_sha_before_signed_candidate
+  - id: developer_id_notarization
+    severity: P0
+    status: blocked_external
+    owner: release_owner
+    due_gate: before_public_upload
+  - id: xcode_build_service
+    severity: P1
+    status: hold
+    owner: full_stack_dev
+    due_gate: before_candidate_qa
+  - id: macos_matrix
+    severity: P1
+    status: hold
+    owner: qa_owner
+    due_gate: before_public_beta
+  - id: keyboard_voiceover_focus
+    severity: P1
+    status: hold
+    owner: qa_accessibility
+    due_gate: before_public_beta
+  - id: ci_release_permissions_and_action_pins
+    severity: P1
+    status: hold
+    owner: security_release
+    due_gate: before_public_release
+
+next_action:
+  owner: full_stack_dev_and_product_owners
+  command: bash Tests/Packaging/release_provenance_tests.sh
+  approval_required_for: signing_notarization_upload_tag_commit_push_deploy
